@@ -1,0 +1,30 @@
+---
+- name: "Generate report tables and graphs"
+  hosts: localhost
+  gather_facts: false
+
+  pre_tasks:
+    - name: "Validate graph generation inputs"
+      assert:
+        that:
+          - workflow_started_epoch is defined
+          - graph_items is defined
+          - graph_items is sequence
+          - graph_items is not string
+          - baseline_window_minutes is defined
+          - ignored_item_ids is defined
+          - ignored_item_ids is string
+          - zabbix_url is defined
+          - zabbix_user is defined
+          - zabbix_password is defined
+        fail_msg: >-
+          create_graph requires workflow_started_epoch from install_chaos,
+          the graph_items list, and Zabbix connection parameters
+
+  tasks:
+    - name: looping role
+      with_items: "{{ graph_items }}"
+      include_role:
+        name: commons/group_graph
+      vars:
+        graph_item: "{{ item }}"

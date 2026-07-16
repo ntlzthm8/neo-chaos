@@ -1,0 +1,19 @@
+---
+- name: "Run experiment"
+  hosts: chaosvictim
+  gather_facts: true
+  vars_files:
+      - vars/blade_opt.yml
+  vars:
+    blade_command: "{{ blade_kill_process.command }}"
+    blade_name: "{{ blade_kill_process.name }}"
+
+  pre_tasks:
+    - name: "Validate target process name"
+      assert:
+        that:
+          - process_name | default('') | string | length > 0
+        fail_msg: "Provide process_name via inventory or extra vars"
+
+  roles:
+    - explib/blade_exp

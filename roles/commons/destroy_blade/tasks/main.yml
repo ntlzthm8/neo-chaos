@@ -1,0 +1,26 @@
+---
+- name: "Collect hosts in the current stop job"
+  set_fact:
+    stop_inventory_hostnames: >-
+      {{ stop_inventory_hostnames | default([]) +
+         [hostvars[item].inventory_hostname_short] }}
+  loop: "{{ ansible_play_hosts_all }}"
+  run_once: true
+
+- name: "Validate experiment IDs"
+  assert:
+    that:
+      - chaosblade_experiment_ids is defined
+      - chaosblade_experiment_ids.keys() | intersect(stop_inventory_hostnames) | length > 0
+    fail_msg: "stop_exp must run after exp_* in the same workflow branch"
+  run_once: true
+
+- name: "Stop ChaosBlade experiment"
+  shell: "bash -c 'sudo {{ blade_stop }}'"
+  when: inventory_hostname_short in chaosblade_experiment_ids
+
+- name: "Detach ChaosBlade agent from Java process"
+  shell: "bash -c 'sudo {{ blade_java_revoke }}'"
+  when:
+    - chaosblade_java_prepare_ids is defined
+    - inventory_hostname_short in chaosblade_java_prepare_ids

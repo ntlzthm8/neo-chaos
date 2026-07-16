@@ -1,0 +1,15 @@
+---
+- name: "Fetch Zabbix metrics and generate graph"
+  script: >-
+    create_group_graph.py
+    {{ zabbix_url | quote }}
+    {{ zabbix_user | quote }}
+    {{ graph_item.ids | quote }}
+    {{ workflow_started_epoch | quote }}
+    {{ baseline_window_minutes | quote }}
+    {{ graph_item.name | quote }}
+    {{ ignored_item_ids | quote }}
+  environment:
+    ZABBIX_PASSWORD: "{{ zabbix_password }}"
+  no_log: true
+  register: out_put_test

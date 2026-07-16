@@ -1,0 +1,76 @@
+---
+# This file documents the complete external input contract. Copy only the
+# values needed by your scenario to inventory/group_vars or pass them through
+# AWX. Do not load the example unchanged in a real environment.
+
+# Installation and Kubernetes
+blade_platform: bare-metal  # bare-metal | kubernetes
+blade_install_path: /tmp/chaosblade
+kubeconfig_name: kubeconfig
+kubeconfig_source: "{{ playbook_dir }}/files/kubeconfig"
+namespace: default
+
+# Workflow timing
+warm_time: 60
+baseline_window_minutes: 30
+
+# Zabbix graph generation
+zabbix_url: https://zabbix.example.invalid
+zabbix_user: chaos-readonly
+zabbix_password: CHANGE_ME
+graph_items:
+  - name: Host_CPU
+    ids: "CPU utilization:10001,Load average:10002"
+ignored_item_ids: ""
+
+# HTML report publication
+http_report_server: https://reports.example.invalid
+http_report_folder: srv/chaos-reports
+report_host: report-server
+
+# Health check
+checking_host: 192.0.2.20
+checking_port: 8080
+checking_time: 30
+
+# Host fault parameters
+percent_to_load: 50
+mem_load_percent: 50
+disk_path: /tmp
+disk_fill_percent: 80
+disk_fill_reserve_mb: 1024
+process_name: example-process
+net_loss_percent: 30
+net_loss_exclude: "22"
+net_loss_target_ip: 192.0.2.53
+net_delay_time: 500
+net_delay_target_ip: 192.0.2.20
+net_delay_target_port: 8080
+net_delay_local_port: 8080
+
+# JVM fault parameters
+oom_area: HEAP
+wild_mode: "true"
+process_regexp: example-java-process
+
+# Kubernetes fault parameters
+pod_labels: app=example
+node_name: worker-01
+net_loss_interface: eth0
+interface: eth0
+
+# Optional WebLogic deployment scenario
+deploy_wlst_path: /opt/oracle/oracle_common/common/bin/wlst.sh
+deploy_script_path: /opt/chaos/deployApplication.py
+deploy_name: example-app
+deploy_admin_host: weblogic.example.invalid
+deploy_admin_port: 7001
+deploy_admin_user: automation
+deploy_admin_password: CHANGE_ME
+deploy_application_name: example-app
+deploy_artifact_path: /opt/chaos/example-app.war
+deploy_target: AdminServer
+deploy_timeout: 100
+deploy_use_plan: "False"
+deploy_plan_path: "null"
+deploy_extra_argument: ""

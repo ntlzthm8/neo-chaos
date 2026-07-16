@@ -1,0 +1,89 @@
+---
+- name: "Validate report inputs"
+  assert:
+    that:
+      - workflow_started_at is defined
+      - experiment_name is defined
+      - experiment_target_hosts is defined
+      - experiment_target_hosts is sequence
+      - experiment_target_hosts is not string
+      - report_host is defined
+      - http_report_server is defined
+      - http_report_folder is defined
+    fail_msg: >-
+      create_html must run after install_chaos, exp_*, and create_graph;
+      report_host and HTTP parameters must be defined in inventory or vars
+
+- name: Set Body Content
+  set_fact:
+    html_body: |
+      <!DOCTYPE html>
+      <html>
+      <head>
+      <meta charset="utf-8">
+      <title>Chaos experiment report</title>
+      <link href="bootstrap.min.css" rel="stylesheet" type="text/css">
+      </head>
+      <body>
+      <table align="center" class="table table-striped table-sm" style="width: 90%">
+        <tbody>
+          <tr>
+            <td class="table-warning" colspan="6" align="center">Experiment parameters</td>
+          </tr>
+          <tr>
+            <td>Target hosts</td>
+            <td>{{ experiment_target_hosts | join(', ') }}</td>
+          </tr>
+          <tr>
+            <td>Experiment name</td>
+            <td>{{ experiment_name }}</td>
+          </tr>
+          <tr>
+            <td>Workflow start time</td>
+            <td>{{ workflow_started_at }}</td>
+          </tr>
+          <tr>
+            <td>Experiment completion time</td>
+            <td>{{ '%Y-%m-%d %H:%M:%S' | strftime( ( ansible_date_time.epoch | int) + (3600*3) ) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <table align="center" class="table table-striped table-sm" style="width: 90%">
+        <tbody>
+          <tr>
+            <td class="table-warning" colspan="6" align="center">Experiment results</td>
+          </tr>
+        </tbody>
+      </table>
+      {{ report_table }}
+      </body>
+      </html>
+
+- name: "Create report directory"
+  file:
+    path: /{{ http_report_folder }}/{{ ansible_date_time.iso8601_basic_short }}
+    state: directory
+  delegate_to: "{{ report_host }}"
+
+- name: "Create HTML report"
+  copy:
+    content: "{{ html_body }}"
+    dest: /{{ http_report_folder }}/{{ ansible_date_time.iso8601_basic_short }}/index.html
+  delegate_to: "{{ report_host }}"
+
+- name: "Copy report images"
+  copy:
+    src: /tmp/zabbix_graph/
+    dest: /{{ http_report_folder }}/{{ ansible_date_time.iso8601_basic_short }}/
+  delegate_to: "{{ report_host }}"
+
+- name: "Copy CSS"
+  copy:
+    src: "/{{ playbook_dir }}/files/bootstrap.min.css"
+    dest: /{{ http_report_folder }}/{{ ansible_date_time.iso8601_basic_short }}/
+  delegate_to: "{{ report_host }}"
+
+- name: "DEBUG: Report URL"
+  debug:
+    msg:
+      - "{{ http_report_server }}/{{ ansible_date_time.iso8601_basic_short }}/index.html"

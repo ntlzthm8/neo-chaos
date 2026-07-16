@@ -1,0 +1,14 @@
+---
+- name: "Run experiment"
+  hosts: chaosvictim
+  gather_facts: true
+  vars_files:
+      - vars/blade_opt.yml
+  vars:
+    blade_command: "{{ blade_net_delay_local.command }}"
+    blade_name: "{{ blade_net_delay_local.name }}"
+    net_delay_time: 100
+    net_delay_local_port: 8080
+
+  roles:
+    - explib/blade_exp

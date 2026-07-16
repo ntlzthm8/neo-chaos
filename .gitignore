@@ -1,0 +1,6 @@
+/venv/
+/.venv/
+/files/chaosblade.tar.gz
+/files/kubeconfig
+/inventory.yml
+/vars/project.yml

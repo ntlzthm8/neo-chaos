@@ -1,0 +1,12 @@
+---
+- name: "Run experiment"
+  hosts: chaosvictim
+  gather_facts: true
+  vars_files:
+      - vars/blade_opt.yml
+  vars:
+    blade_command: "{{ blade_disk_burn.command }}"
+    blade_name: "{{ blade_disk_burn.name }}"
+
+  roles:
+    - explib/blade_exp

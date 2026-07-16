@@ -1,0 +1,9 @@
+---
+- name: "Generate report"
+  hosts: localhost
+  vars:
+    report_table: "{{ lookup('file', '/tmp/zabbix_graph/table_append.txt') }}"
+
+  roles:
+    - role: commons/create_html
+

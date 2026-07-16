@@ -1,0 +1,26 @@
+---
+all:
+  hosts:
+    report-server:
+      ansible_host: 192.0.2.30
+      ansible_user: automation
+
+  children:
+    # Despite its historical name, this is the installation/execution group.
+    # For bare metal, place the same targets in local and chaosvictim.
+    local:
+      hosts:
+        victim-01:
+          ansible_host: 192.0.2.20
+          ansible_user: automation
+
+    chaosvictim:
+      hosts:
+        victim-01:
+          ansible_host: 192.0.2.20
+          ansible_user: automation
+
+    # For Kubernetes, replace local with your runner host and add that same
+    # host here so group_vars/test-k8s.yml is applied.
+    test-k8s:
+      hosts: {}

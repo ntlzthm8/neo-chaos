@@ -1,0 +1,22 @@
+---
+- name: "Run experiment"
+  hosts: chaosvictim
+  gather_facts: true
+
+  vars_files:
+      - vars/blade_opt.yml
+
+  vars:
+    blade_command: "{{ blade_cpu_load.command }}"
+    blade_name: "{{ blade_cpu_load.name }}"
+
+  pre_tasks:
+    - name: "Validate CPU load percentage"
+      assert:
+        that:
+          - (percent_to_load | default(0) | int) > 0
+          - (percent_to_load | default(0) | int) <= 100
+        fail_msg: "Provide percent_to_load between 1 and 100 via inventory or extra vars"
+
+  roles:
+    - explib/blade_exp

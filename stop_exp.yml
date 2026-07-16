@@ -1,0 +1,8 @@
+---
+- name: "Stop experiment"
+  hosts: all
+  gather_facts: false
+  vars_files:
+      - vars/blade_opt.yml
+  roles:
+    - role: commons/destroy_blade

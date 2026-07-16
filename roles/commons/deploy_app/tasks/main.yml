@@ -1,0 +1,50 @@
+---
+- name: "Validate deployment experiment parameters"
+  assert:
+    that:
+      - blade_name is defined
+      - deploy_wlst_path is defined
+      - deploy_script_path is defined
+      - deploy_name is defined
+      - deploy_admin_host is defined
+      - deploy_admin_port is defined
+      - deploy_admin_user is defined
+      - deploy_admin_password is defined
+      - deploy_application_name is defined
+      - deploy_artifact_path is defined
+      - deploy_target is defined
+      - deploy_timeout is defined
+      - deploy_use_plan is defined
+      - deploy_plan_path is defined
+      - deploy_extra_argument is defined
+    fail_msg: >-
+      exp_deploy_app requires deployment parameters from inventory,
+      a vars file, or AWX Credentials/extra vars
+  no_log: true
+
+- name: "Deploy application"
+  command:
+    argv:
+      - "{{ deploy_wlst_path }}"
+      - "{{ deploy_script_path }}"
+      - "{{ deploy_name }}"
+      - "{{ deploy_admin_host }}"
+      - "{{ deploy_admin_port | string }}"
+      - "{{ deploy_admin_user }}"
+      - "{{ deploy_admin_password }}"
+      - "{{ deploy_application_name }}"
+      - "{{ deploy_artifact_path }}"
+      - "{{ deploy_target }}"
+      - "{{ deploy_timeout | string }}"
+      - "{{ deploy_use_plan | string }}"
+      - "{{ deploy_plan_path }}"
+      - "{{ deploy_extra_argument }}"
+  no_log: true
+
+- name: "Publish deployment experiment data"
+  set_stats:
+    data:
+      experiment_name: "{{ blade_name }}"
+      experiment_target_hosts: "{{ ansible_play_hosts_all }}"
+  delegate_to: localhost
+  run_once: true

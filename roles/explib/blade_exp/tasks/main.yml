@@ -1,0 +1,38 @@
+---
+- name: "Validate experiment inputs"
+  assert:
+    that:
+      - blade_command is defined
+      - blade_name is defined
+    fail_msg: "exp_* must define blade_command and blade_name"
+
+- name: "Start ChaosBlade experiment"
+  shell: "bash -c 'sudo {{ blade_command }}'"
+  register: blade_out
+
+- name: "Store ChaosBlade experiment ID"
+  set_fact:
+    blade_job_id: "{{ blade_out.stdout | from_json }}"
+
+- name: "DEBUG: Show started experiment information"
+  debug:
+    msg:
+      - "{{ blade_job_id.result }}"
+
+- name: "Collect ChaosBlade experiment IDs by target host"
+  set_fact:
+    collected_chaosblade_experiment_ids: >-
+      {{ collected_chaosblade_experiment_ids | default({}) |
+         combine({hostvars[item].inventory_hostname_short: hostvars[item].blade_job_id.result}) }}
+  loop: "{{ ansible_play_hosts_all }}"
+  delegate_to: localhost
+  run_once: true
+
+- name: "Publish experiment data"
+  set_stats:
+    data:
+      chaosblade_experiment_ids: "{{ collected_chaosblade_experiment_ids }}"
+      experiment_name: "{{ blade_name }}"
+      experiment_target_hosts: "{{ collected_chaosblade_experiment_ids.keys() | list }}"
+  delegate_to: localhost
+  run_once: true

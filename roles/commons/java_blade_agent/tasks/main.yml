@@ -1,0 +1,33 @@
+---
+- name: "Find Java process PID"
+  shell: "pgrep -f '{{ process_regexp }}'"
+  register: java_pid
+
+- name: "Attach ChaosBlade Java agent"
+  shell: "bash -c 'sudo {{ blade_install_path }}/blade prepare jvm --pid {{ java_pid.stdout }}'"
+  register: java_prepare_out
+
+- name: "Store Java prepare ID"
+  set_fact:
+    blade_java_job_id: "{{ java_prepare_out.stdout | from_json }}"
+
+- name: "DEBUG: Show attached Java agent information"
+  debug:
+    msg:
+      - "{{ blade_java_job_id.result }}"
+
+- name: "Collect Java prepare IDs by target host"
+  set_fact:
+    collected_chaosblade_java_prepare_ids: >-
+      {{ collected_chaosblade_java_prepare_ids | default({}) |
+         combine({hostvars[item].inventory_hostname_short: hostvars[item].blade_java_job_id.result}) }}
+  loop: "{{ ansible_play_hosts_all }}"
+  delegate_to: localhost
+  run_once: true
+
+- name: "Publish Java prepare IDs"
+  set_stats:
+    data:
+      chaosblade_java_prepare_ids: "{{ collected_chaosblade_java_prepare_ids }}"
+  delegate_to: localhost
+  run_once: true

@@ -1,0 +1,9 @@
+---
+- name: "Prepare tools on target host"
+  hosts: local
+
+  vars_files:
+      - vars/blade_opt.yml
+
+  roles:
+    - role: commons/install_blade

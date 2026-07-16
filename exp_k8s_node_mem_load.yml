@@ -1,0 +1,22 @@
+---
+- name: "Run experiment"
+  hosts: local
+  gather_facts: true
+
+  vars_files:
+      - vars/blade_opt.yml
+
+  vars:
+    blade_command: "{{ blade_k8s_node_mem_load.command }}"
+    blade_name: "{{ blade_k8s_node_mem_load.name }}"
+    percent_to_load: 50
+
+  pre_tasks:
+    - name: "Validate Kubernetes node name"
+      assert:
+        that:
+          - node_name | default('') | string | length > 0
+        fail_msg: "Provide node_name via inventory or extra vars"
+
+  roles:
+    - explib/blade_exp

@@ -1,0 +1,18 @@
+---
+- name: "Run Health Check Block"
+  hosts: local
+  gather_facts: true
+
+  pre_tasks:
+    - name: "Validate health check parameters"
+      assert:
+        that:
+          - checking_host | default('') | string | length > 0
+          - (checking_port | default(0) | int) > 0
+          - (checking_time | default(0) | int) > 0
+        fail_msg: >-
+          Provide checking_host, checking_port, and checking_time
+          via inventory or extra vars
+
+  roles:
+    - commons/check_port

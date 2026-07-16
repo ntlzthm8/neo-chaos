@@ -1,0 +1,65 @@
+---
+- name: "Validate installation inputs"
+  assert:
+    that:
+      - blade_platform is defined
+      - blade_platform in ['bare-metal', 'kubernetes']
+    fail_msg: "blade_platform must be either bare-metal or kubernetes"
+
+- name: "Remove /tmp/zabbix_graph on localhost"
+  file:
+    state: absent
+    path: /tmp/zabbix_graph
+  delegate_to: localhost
+  run_once: yes
+
+- name: "Create /tmp/zabbix_graph on localhost"
+  file:
+    path: /tmp/zabbix_graph
+    state: directory
+  delegate_to: localhost
+  run_once: yes
+
+# Install ChaosBlade on a bare-metal host
+- block:
+    - name: "Create {{ blade_install_path }}"
+      file:
+        path: "{{ blade_install_path }}"
+        state: directory
+
+    - name: "Extract ChaosBlade on target host"
+      unarchive:
+        src: "{{ playbook_dir}}/files/chaosblade.tar.gz"
+        dest: "{{ blade_install_path }}/"
+        extra_opts: [ --strip-components=1 ]
+  when: blade_platform == 'bare-metal'
+
+# Prepare ChaosBlade and kubeconfig for Kubernetes experiments
+- block:
+    - name: "Create {{ blade_install_path }}"
+      file:
+        path: "{{ blade_install_path }}"
+        state: directory
+      delegate_to: localhost
+
+    - name: "Copy kubeconfig {{ kubeconfig_name }}"
+      copy:
+        src: "{{ kubeconfig_source }}"
+        dest: "{{ blade_install_path }}/"
+      delegate_to: localhost
+
+    - name: "Extract ChaosBlade on the Kubernetes runner"
+      unarchive:
+        src: "{{ playbook_dir}}/files/chaosblade.tar.gz"
+        dest: "{{ blade_install_path }}/"
+        extra_opts: [ --strip-components=1 ]
+      delegate_to: localhost
+  when: blade_platform == 'kubernetes'
+
+- name: "Publish workflow start time"
+  set_stats:
+    data:
+      workflow_started_at: "{{ '%Y-%m-%d %H:%M:%S' | strftime( ( ansible_date_time.epoch | int) + (3600*3) ) }}"
+      workflow_started_epoch: "{{ ansible_date_time.epoch }}"
+  delegate_to: localhost
+  run_once: true

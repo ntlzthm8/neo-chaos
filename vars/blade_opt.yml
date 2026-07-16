@@ -1,0 +1,88 @@
+blade_install_path: /tmp/chaosblade
+
+blade_stop: "{{ blade_install_path }}/blade d {{ chaosblade_experiment_ids[inventory_hostname_short] }}"
+blade_java_revoke: "{{ blade_install_path }}/blade revoke {{ chaosblade_java_prepare_ids[inventory_hostname_short] }}"
+
+blade_cpu_load:
+  command: "{{ blade_install_path }}/blade c cpu load --cpu-percent {{ percent_to_load }}"
+  name: "CPU load at {{ percent_to_load }}%"
+
+blade_disk_fill:
+  command: "{{ blade_install_path }}/blade c disk fill --path {{ disk_path }} --percent {{ disk_fill_percent }} --reserve {{ disk_fill_reserve_mb }}"
+  name: "Fill {{ disk_path }} to {{ disk_fill_percent }}% while reserving {{ disk_fill_reserve_mb }} MB"
+
+blade_disk_burn:
+  command: "{{ blade_install_path }}/blade c disk burn --read --write"
+  name: "Disk I/O load"
+
+blade_mem_load:
+  command: "{{ blade_install_path }}/blade c mem load --mode ram --mem-percent {{ mem_load_percent }}"
+  name: "Memory load at {{ mem_load_percent }}%"
+
+blade_kill_process:
+  command: "{{ blade_install_path }}/blade c process kill --process {{ process_name }}"
+  name: "Terminate process {{ process_name }}"
+
+blade_net_loss:
+  command: "{{ blade_install_path }}/blade c network loss --percent {{ net_loss_percent }} --interface {{ ansible_default_ipv4.interface }} --exclude-port {{ net_loss_exclude }}"
+  name: "{{ net_loss_percent }}% packet loss on {{ ansible_default_ipv4.interface }} (excluding ports {{ net_loss_exclude }})"
+
+blade_net_loss_target:
+  command: "{{ blade_install_path }}/blade c network loss --percent {{ net_loss_percent }} --interface {{ ansible_default_ipv4.interface }} --destination-ip {{ net_loss_target_ip }} --exclude-port {{ net_loss_exclude }}"
+  name: "{{ net_loss_percent }}% packet loss to {{ net_loss_target_ip }} via {{ ansible_default_ipv4.interface }} (excluding ports {{ net_loss_exclude }})"
+
+blade_net_delay_target:
+  command: "{{ blade_install_path }}/blade c network delay --time {{ net_delay_time }} --interface {{ ansible_default_ipv4.interface }} --destination-ip {{ net_delay_target_ip }} --remote-port {{ net_delay_target_port }}"
+  name: "{{ net_delay_time }} ms network delay to {{ net_delay_target_ip }}:{{ net_delay_target_port }} via {{ ansible_default_ipv4.interface }}"
+
+blade_net_delay_local:
+  command: "{{ blade_install_path }}/blade c network delay --time {{ net_delay_time }} --interface {{ ansible_default_ipv4.interface }} --local-port {{ net_delay_local_port }}"
+  name: "{{ net_delay_time }} ms network delay on local port {{ net_delay_local_port }} via {{ ansible_default_ipv4.interface }}"
+
+blade_jvm_oom:
+  command: "{{ blade_install_path }}/blade c jvm oom --area {{ oom_area }} --wild-mode {{ wild_mode }}"
+  name: "{{ oom_area }} out-of-memory fault"
+
+blade_k8s_pod_kill_random:
+  command: "{{ blade_install_path }}/blade c k8s pod-pod delete --labels {{ pod_labels }} --namespace {{ namespace }} --evict-count 1 --kubeconfig {{ blade_install_path }}/{{ kubeconfig_name }} --chaosblade-path /opt"
+  name: "Pod: delete a random pod matching {{ pod_labels }}"
+
+blade_k8s_pod_fail:
+  command: "{{ blade_install_path }}/blade c k8s pod-pod fail --labels {{ pod_labels }} --namespace {{ namespace }} --evict-count 1 --kubeconfig {{ blade_install_path }}/{{ kubeconfig_name }} --chaosblade-path /opt"
+  name: "Pod: inject failure into a pod matching {{ pod_labels }}"
+
+blade_k8s_pod_cpu_load:
+  command: "{{ blade_install_path }}/blade c k8s pod-cpu load --cpu-percent {{ percent_to_load }} --labels {{ pod_labels }} --namespace {{ namespace }} --kubeconfig {{ blade_install_path }}/{{ kubeconfig_name }} --chaosblade-path /opt"
+  name: "Pod: CPU load at {{ percent_to_load }}%"
+
+blade_k8s_pod_mem_load:
+  command: "{{ blade_install_path }}/blade c k8s pod-mem load --mode ram --mem-percent {{ percent_to_load }} --include-buffer-cache --labels {{ pod_labels }} --namespace {{ namespace }} --kubeconfig {{ blade_install_path }}/{{ kubeconfig_name }} --chaosblade-path /opt"
+  name: "Pod: memory load at {{ percent_to_load }}% for {{ pod_labels }}"
+
+blade_k8s_pod_disk_fill:
+  command: "{{ blade_install_path }}/blade c k8s pod-disk fill --path {{ disk_path }} --percent {{ disk_fill_percent }} --reserve {{ disk_fill_reserve_mb }} --labels {{ pod_labels }} --namespace {{ namespace }} --kubeconfig {{ blade_install_path }}/{{ kubeconfig_name }} --chaosblade-path /opt"
+  name: "Pod: fill {{ disk_path }} to {{ disk_fill_percent }}% while reserving {{ disk_fill_reserve_mb }} MB"
+
+blade_k8s_pod_disk_burn:
+  command: "{{ blade_install_path }}/blade c k8s pod-disk burn --read --write --labels {{ pod_labels }} --namespace {{ namespace }} --kubeconfig {{ blade_install_path }}/{{ kubeconfig_name }} --chaosblade-path /opt"
+  name: "Pod: disk I/O load"
+
+blade_k8s_pod_net_loss:
+  command: "{{ blade_install_path }}/blade c k8s pod-network loss --percent {{ net_loss_percent }} --interface {{ net_loss_interface }} --exclude-port {{ net_loss_exclude }} --timeout 300 --labels {{ pod_labels }} --namespace {{ namespace }} --kubeconfig {{ blade_install_path }}/{{ kubeconfig_name }} --chaosblade-path /opt"
+  name: "Pod: {{ net_loss_percent }}% packet loss on {{ net_loss_interface }} (excluding ports {{ net_loss_exclude }})"
+
+blade_k8s_pod_delay_local:
+  command: "{{ blade_install_path }}/blade c k8s pod-network delay --time {{ net_delay_time }} --interface {{ interface }} --local-port {{ net_delay_local_port }} --labels {{ pod_labels }} --namespace {{ namespace }} --kubeconfig {{ blade_install_path }}/{{ kubeconfig_name }} --chaosblade-path /opt"
+  name: "Pod: {{ net_delay_time }} ms network delay on local port {{ net_delay_local_port }} via {{ interface }}"
+
+blade_k8s_container_cpu_load:
+  command: "{{ blade_install_path }}/blade c k8s container-cpu load --cpu-percent {{ percent_to_load }} --labels {{ pod_labels }} --container-index 0 --namespace {{ namespace }} --kubeconfig {{ blade_install_path }}/{{ kubeconfig_name }} --chaosblade-path /opt"
+  name: "Container: CPU load at {{ percent_to_load }}%"
+
+blade_k8s_node_cpu_load:
+  command: "{{ blade_install_path }}/blade c k8s node-cpu load --cpu-percent {{ percent_to_load }} --names {{ node_name }} --kubeconfig {{ blade_install_path }}/{{ kubeconfig_name }}"
+  name: "Node: CPU load at {{ percent_to_load }}%"
+
+blade_k8s_node_mem_load:
+  command: "{{ blade_install_path }}/blade c k8s node-mem load --mode ram --mem-percent {{ percent_to_load }} --timeout 300 --names {{ node_name }} --kubeconfig {{ blade_install_path }}/{{ kubeconfig_name }}"
+  name: "Node: memory load at {{ percent_to_load }}%"

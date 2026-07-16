@@ -1,0 +1,10 @@
+---
+- name: "Run experiment"
+  hosts: chaosvictim
+  gather_facts: true
+  vars_files:
+    - vars/blade_opt.yml
+  vars:
+    blade_name: "Application deployment"
+  roles:
+    - commons/deploy_app

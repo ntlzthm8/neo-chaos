@@ -1,0 +1,13 @@
+---
+- name: "Run experiment"
+  hosts: chaosvictim
+  gather_facts: true
+  vars_files:
+      - vars/blade_opt.yml
+  vars:
+    blade_command: "{{ blade_mem_load.command }}"
+    blade_name: "{{ blade_mem_load.name }}"
+    mem_load_percent: 10
+
+  roles:
+    - explib/blade_exp

@@ -1,0 +1,14 @@
+---
+- name: "Run experiment"
+  hosts: chaosvictim
+  gather_facts: true
+  vars_files:
+      - vars/blade_opt.yml
+  vars:
+    blade_command: "{{ blade_net_loss.command }}"
+    blade_name: "{{ blade_net_loss.name }}"
+    net_loss_percent: 90
+    net_loss_exclude: 22
+
+  roles:
+    - explib/blade_exp

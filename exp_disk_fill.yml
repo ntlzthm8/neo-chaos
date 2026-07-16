@@ -1,0 +1,24 @@
+---
+- name: "Run experiment"
+  hosts: chaosvictim
+  gather_facts: true
+  vars_files:
+      - vars/blade_opt.yml
+  vars:
+    blade_command: "{{ blade_disk_fill.command }}"
+    blade_name: "{{ blade_disk_fill.name }}"
+
+  pre_tasks:
+    - name: "Validate disk fill parameters"
+      assert:
+        that:
+          - disk_path | default('') | string | length > 0
+          - (disk_fill_percent | default(0) | int) > 0
+          - (disk_fill_percent | default(0) | int) <= 100
+          - (disk_fill_reserve_mb | default(-1) | int) >= 0
+        fail_msg: >-
+          Provide disk_path, disk_fill_percent between 1 and 100,
+          and a non-negative disk_fill_reserve_mb via inventory or extra vars
+
+  roles:
+    - explib/blade_exp

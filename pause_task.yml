@@ -1,0 +1,6 @@
+- name: "Wait for the fault to warm up"
+  hosts: all
+
+  tasks:
+    - pause:
+        seconds: "{{ warm_time }}"

@@ -1,0 +1,3 @@
+---
+- name: "Check {{ checking_host }}:{{ checking_port }} availability for {{ checking_time }} seconds"
+  script: check_port.py {{ checking_host }} {{ checking_port }} {{ checking_time }}

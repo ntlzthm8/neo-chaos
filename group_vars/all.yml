@@ -1,0 +1,5 @@
+http_report_server: http://report-server.example.invalid:8092
+http_report_folder: srv/chaos-reports
+warm_time: 60
+baseline_window_minutes: 30
+ignored_item_ids: ""

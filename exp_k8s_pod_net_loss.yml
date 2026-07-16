@@ -1,0 +1,24 @@
+---
+- name: "Run experiment"
+  hosts: local
+  gather_facts: true
+  vars_files:
+      - vars/blade_opt.yml
+  vars:
+    blade_command: "{{ blade_k8s_pod_net_loss.command }}"
+    blade_name: "{{ blade_k8s_pod_net_loss.name }}"
+    net_loss_percent: 90
+    net_loss_exclude: 22
+
+  pre_tasks:
+    - name: "Validate pod network fault target"
+      assert:
+        that:
+          - pod_labels | default('') | string | length > 0
+          - net_loss_interface | default('') | string | length > 0
+        fail_msg: >-
+          Provide pod_labels and net_loss_interface
+          via inventory or extra vars
+
+  roles:
+    - explib/blade_exp

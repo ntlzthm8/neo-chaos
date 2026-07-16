@@ -1,0 +1,21 @@
+---
+- name: "Run experiment"
+  hosts: chaosvictim
+  gather_facts: true
+  vars_files:
+      - vars/blade_opt.yml
+  vars:
+    blade_command: "{{ blade_net_loss_target.command }}"
+    blade_name: "Packet loss to DNS server {{ net_loss_target_ip }}"
+    net_loss_percent: 90
+    net_loss_exclude: 22
+
+  pre_tasks:
+    - name: "Validate DNS server IP address"
+      assert:
+        that:
+          - net_loss_target_ip | default('') | string | length > 0
+        fail_msg: "Provide net_loss_target_ip via inventory or extra vars"
+
+  roles:
+    - explib/blade_exp
